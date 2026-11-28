@@ -1,0 +1,3 @@
+resource_group_name  = "rg-clinic-demo-state-swedencentral"
+location             = "swedencentral"
+storage_account_name = "replacemeclinicstate"

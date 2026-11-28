@@ -1,0 +1,3 @@
+storage_account_name = "replacemeclinicstate"
+container_name       = "tfstate"
+key                  = "clinic-demo/foundation.tfstate"

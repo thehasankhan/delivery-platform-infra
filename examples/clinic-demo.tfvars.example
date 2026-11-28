@@ -1,0 +1,22 @@
+prefix        = "clinic-demo"
+registry_name = "replacemeclinicdemo"
+registry_sku  = "Standard"
+
+regions = {
+  ci = {
+    location = "northeurope"
+    vnet     = "10.50.0.0/16"
+    subnet   = "10.50.1.0/24"
+  }
+  runtime = {
+    location = "swedencentral"
+    vnet     = "10.51.0.0/16"
+    subnet   = "10.51.2.0/24"
+  }
+}
+
+tags = {
+  project     = "clinic-demo"
+  environment = "lab"
+  managed-by  = "terraform"
+}
