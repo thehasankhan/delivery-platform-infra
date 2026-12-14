@@ -10,6 +10,11 @@ terraform {
 }
 
 provider "azurerm" {
-  features {}
+  features {
+    storage {
+      # Bootstrap manages storage through Azure Resource Manager. Shared keys are disabled.
+      data_plane_available = false
+    }
+  }
   resource_provider_registrations = "none"
 }
