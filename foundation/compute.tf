@@ -3,6 +3,8 @@ variable "virtual_machines" {
   type = map(object({
     region             = string
     size               = string
+    zone               = optional(string)
+    private_ip_address = optional(string)
     prepare_kubernetes = optional(bool, false)
   }))
   default = {}
@@ -30,7 +32,8 @@ resource "azurerm_network_interface" "vm" {
   ip_configuration {
     name                          = "private"
     subnet_id                     = azurerm_subnet.region[each.value.region].id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = each.value.private_ip_address == null ? "Dynamic" : "Static"
+    private_ip_address            = each.value.private_ip_address
   }
 }
 
@@ -41,6 +44,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   location                        = azurerm_resource_group.region[each.value.region].location
   resource_group_name             = azurerm_resource_group.region[each.value.region].name
   size                            = each.value.size
+  zone                            = each.value.zone
   admin_username                  = "labadmin"
   disable_password_authentication = true
   network_interface_ids           = [azurerm_network_interface.vm[each.key].id]

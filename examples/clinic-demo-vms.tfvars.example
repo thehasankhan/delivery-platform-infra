@@ -1,7 +1,7 @@
 virtual_machines = {
-  k8s-control-01     = { region = "runtime", size = "Standard_B2als_v2" }
-  k8s-worker-01      = { region = "runtime", size = "Standard_B2as_v2" }
-  k8s-worker-02      = { region = "runtime", size = "Standard_B2as_v2" }
+  k8s-control-01     = { region = "runtime", size = "Standard_B2als_v2", zone = "2", private_ip_address = "10.51.2.4" }
+  k8s-worker-01      = { region = "runtime", size = "Standard_B2as_v2", zone = "2" }
+  k8s-worker-02      = { region = "runtime", size = "Standard_B2as_v2", zone = "2", prepare_kubernetes = true }
   jenkins-controller = { region = "ci", size = "Standard_B2als_v2" }
   jenkins-agent      = { region = "ci", size = "Standard_B2as_v2" }
 }

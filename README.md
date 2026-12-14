@@ -79,3 +79,26 @@ From the repository root, compile the template without deploying it:
 
 Verified with Bicep CLI 0.49.2. The generated ARM template contains a network
 interface and a virtual machine. Keep the generated JSON outside Git.
+
+### Replace a worker and rebuild the cluster
+
+The Clinic VM example keeps the name clinic-demo-k8s-worker-02 and selects
+Austria East zone 2 through the runtime location and VM zone inputs. This
+worker opts in to cloud-init preparation. The example also declares a static
+control-plane IP for a fresh deployment. For replacement of just one worker,
+review a plan against the existing foundation first. It must leave the
+control plane and worker 1 in place. The VM needs outbound access when it
+first boots so cloud-init can fetch packages.
+
+The intended full rebuild provisions the VMs and identities, initializes the
+control plane, installs Calico, joins the workers, and registers the GitOps
+repository with Argo CD. Those orchestration steps are pending.
+
+For automated joins, have a control-plane bootstrap step generate an expiring
+kubeadm token after the API is ready and publish the bootstrap data to a
+dedicated Key Vault. Have each worker retrieve it at runtime with its Azure
+managed identity after its cloud-init preparation is complete. Scope read
+access to the bootstrap secret or a dedicated bootstrap vault. Keep the token
+out of Terraform variables, state, stdout, cloud-init data, and Git. Pin the
+cluster CA hash in the join configuration and retire the token after the
+workers have joined. Generate a fresh token for a later replacement.
