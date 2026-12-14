@@ -70,3 +70,12 @@ repository access. Check cloud-init status on the new VM before initializing
 or joining a cluster. Cluster initialization, kubeconfig setup, Calico, and
 worker joins follow in the runbook or a later configuration step. Keep all
 join credentials and cluster-admin kubeconfigs outside the templates and Git.
+
+### Validate the Bicep template
+
+From the repository root, compile the template without deploying it:
+
+    az bicep build --file bicep/kubernetes-node.bicep --stdout > /tmp/clinic-kubernetes-node.json
+
+Verified with Bicep CLI 0.49.2. The generated ARM template contains a network
+interface and a virtual machine. Keep the generated JSON outside Git.
