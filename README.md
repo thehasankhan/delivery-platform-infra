@@ -43,6 +43,30 @@ After bootstrap and role assignment propagation, review the foundation plan.
 Confirm pricing and the subscription's Standard ACR allowance before applying.
 The registry uses authenticated public HTTPS access with its admin account
 disabled. The subnets disable implicit outbound access. Add an explicit
-outbound and administration path before placing VMs in them. Jenkins, Kubernetes,
-private inter-region connectivity, and public ingress are later stages. Argo CD
+outbound and administration path before placing VMs in them. The optional VM definitions are in foundation/compute.tf. The example uses
+Austria East for Kubernetes and Malaysia West for Jenkins. The separate
+examples/clinic-demo-vms.tfvars.example profile adds the five VMs to a plan.
+Use it with the foundation inputs and set admin_ssh_public_key to the operator’s
+OpenSSH public key. Review explicit egress and administration access before apply.
+Jenkins setup, kubeadm, inter-region connectivity, and ingress are later stages. Argo CD
 owns application deployments.
+
+## Kubernetes node preparation
+
+The [control-plane runbook](runbooks/kubernetes-first-control-plane.md) records
+the commands used in the lab. For a new VM, both templates can pass the same
+[cloud-init script](cloud-init/kubernetes-node.sh) on first boot:
+
+- Terraform uses the optional prepare_kubernetes flag on individual entries
+  in the virtual_machines map. It defaults to false. Keep it false when
+  importing the running VMs to avoid a VM replacement due to custom data.
+- The [Bicep template](bicep/kubernetes-node.bicep) creates one new private
+  Kubernetes VM in an existing subnet. Supply the subnet resource ID, VM size,
+  location, and the operator's OpenSSH public key. Use either Bicep or Terraform
+  to deploy a particular VM so the same resources have one owner.
+
+The script prepares the node and pins Kubernetes 1.36.8. It needs package
+repository access. Check cloud-init status on the new VM before initializing
+or joining a cluster. Cluster initialization, kubeconfig setup, Calico, and
+worker joins follow in the runbook or a later configuration step. Keep all
+join credentials and cluster-admin kubeconfigs outside the templates and Git.

@@ -4,12 +4,12 @@ registry_sku  = "Standard"
 
 regions = {
   ci = {
-    location = "northeurope"
+    location = "malaysiawest"
     vnet     = "10.50.0.0/16"
     subnet   = "10.50.1.0/24"
   }
   runtime = {
-    location = "swedencentral"
+    location = "austriaeast"
     vnet     = "10.51.0.0/16"
     subnet   = "10.51.2.0/24"
   }

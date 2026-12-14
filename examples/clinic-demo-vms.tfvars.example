@@ -1,0 +1,7 @@
+virtual_machines = {
+  k8s-control-01     = { region = "runtime", size = "Standard_B2als_v2" }
+  k8s-worker-01      = { region = "runtime", size = "Standard_B2as_v2" }
+  k8s-worker-02      = { region = "runtime", size = "Standard_B2as_v2" }
+  jenkins-controller = { region = "ci", size = "Standard_B2als_v2" }
+  jenkins-agent      = { region = "ci", size = "Standard_B2as_v2" }
+}
