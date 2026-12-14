@@ -102,3 +102,29 @@ access to the bootstrap secret or a dedicated bootstrap vault. Keep the token
 out of Terraform variables, state, stdout, cloud-init data, and Git. Pin the
 cluster CA hash in the join configuration and retire the token after the
 workers have joined. Generate a fresh token for a later replacement.
+
+### Isolated worker replacement plan
+
+The worker-replacement root is for the learning exercise against the existing
+Austria cluster. It reads the VNet and subnet and owns only the replacement
+worker, its NIC, egress IP, and NIC security group. The public IP provides
+outbound package access. Its NIC security group denies inbound Internet
+traffic. Use Azure VM Run Command or an authorized private path to check the
+guest. The public IP and disk can incur charges while the VM is deallocated.
+
+From Azure Cloud Shell, after bootstrapping Blob state, copy the two
+worker-replacement examples to matching .tfvars and .tfbackend files at the
+repository root. Edit them to use the state account and your public SSH key.
+Use the distinct worker-replacement state key from the example.
+
+    export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+    terraform -chdir=worker-replacement init -backend-config=../worker-replacement.tfbackend
+    terraform -chdir=worker-replacement plan -var-file=../worker-replacement.tfvars -out=worker.tfplan
+    terraform -chdir=worker-replacement show worker.tfplan
+
+Expect five additions: the worker VM, its NIC, the NIC security group, their
+association, and the egress IP. The managed OS disk is part of the VM resource.
+Review any other changes before applying. Wait for cloud-init to finish and
+verify the runtime before joining the node. Automated Key Vault joins are a
+separate step. When folding this worker into the final runtime stack, reconcile
+state ownership before that stack manages it.
