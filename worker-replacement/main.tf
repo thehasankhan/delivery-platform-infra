@@ -102,6 +102,10 @@ resource "azurerm_linux_virtual_machine" "worker" {
 
   depends_on = [azurerm_network_interface_security_group_association.worker]
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   admin_ssh_key {
     username   = "labadmin"
     public_key = var.admin_ssh_public_key

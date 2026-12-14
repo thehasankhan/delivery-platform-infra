@@ -105,26 +105,40 @@ workers have joined. Generate a fresh token for a later replacement.
 
 ### Isolated worker replacement plan
 
-The worker-replacement root is for the learning exercise against the existing
-Austria cluster. It reads the VNet and subnet and owns only the replacement
-worker, its NIC, egress IP, and NIC security group. The public IP provides
-outbound package access. Its NIC security group denies inbound Internet
-traffic. Use Azure VM Run Command or an authorized private path to check the
-guest. The public IP and disk can incur charges while the VM is deallocated.
+The worker-replacement root uses the existing Austria VNet, subnet, and
+control-plane VM. It creates worker 2, its NIC, its egress IP and NIC security
+group, a dedicated enrollment Key Vault, and the role assignments and VM
+extensions for enrollment. The worker's NIC security group denies inbound
+internet traffic. The public IP provides package egress.
+
+Before planning, boot the existing control plane and enable its
+system-assigned managed identity. This adds an identity without granting
+roles. The apply grants that identity access only to the dedicated vault,
+and grants the new worker read access to that same vault. Ensure the Azure
+operator can create role assignments and that Microsoft.KeyVault is
+registered. Use a distinct globally unique vault name.
 
 From Azure Cloud Shell, after bootstrapping Blob state, copy the two
 worker-replacement examples to matching .tfvars and .tfbackend files at the
-repository root. Edit them to use the state account and your public SSH key.
-Use the distinct worker-replacement state key from the example.
+repository root. Edit them to use the state account, the vault name, and
+your public SSH key. Use a distinct worker-replacement state key.
 
     export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
     terraform -chdir=worker-replacement init -backend-config=../worker-replacement.tfbackend
     terraform -chdir=worker-replacement plan -var-file=../worker-replacement.tfvars -out=worker.tfplan
     terraform -chdir=worker-replacement show worker.tfplan
 
-Expect five additions: the worker VM, its NIC, the NIC security group, their
-association, and the egress IP. The managed OS disk is part of the VM resource.
-Review any other changes before applying. Wait for cloud-init to finish and
-verify the runtime before joining the node. Automated Key Vault joins are a
-separate step. When folding this worker into the final runtime stack, reconcile
-state ownership before that stack manages it.
+Expect 10 additions, including a bootstrap extension on the existing control
+plane. The control-plane VM, existing worker 1, and shared network are read
+or left outside this state. Review the plan before applying and keep both
+the existing control plane and new worker able to reach Azure services.
+
+The publisher checks the existing private API endpoint and Kubernetes
+readiness, validates any stored token against the live cluster, and generates
+a 30-minute token when needed. The worker waits for cloud-init, retrieves the
+secret using its VM identity, joins with CA pinning, and waits for Ready.
+Keep the token value in Key Vault and the VM processes. The Terraform
+configuration contains only the vault URL and other non-secret metadata.
+If enrollment is interrupted until the token expires, review a new plan
+that reruns both extensions. This is the existing-cluster path. A separate
+full-rebuild root will be responsible for initializing a new cluster.
